@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Избранное{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/favorites.css') }}">
+{% endblock %}
+{% block content %}
+
+<section class="fav">
+  <h2 class="fav__title">Избранное</h2>
+
+  {% if not items %}
+    <div class="fav__empty">
+      <p>Пока пусто. Перейдите в <a href="{{ url_for('products.catalog') }}">каталог</a> и добавьте товары в избранное.</p>
+    </div>
+  {% else %}
+    <ul class="fav__list">
+      {% for it in items %}
+        {% set img = (it.image_url if it.image_url and it.image_url.startswith('/static/')
+                      else (url_for('static', filename=it.image_url) if it.image_url else None)) %}
+        <li class="fav__row">
+          <a class="fav__thumb" href="{{ url_for('products.product_detail', pid=it.id) }}">
+            <img src="{{ img or 'https://placehold.co/80x80?text=%20' }}" alt="{{ it.title }}">
+          </a>
+
+          <div class="fav__meta">
+            <a class="fav__name" href="{{ url_for('products.product_detail', pid=it.id) }}">{{ it.title }}</a>
+            <div class="fav__price">Цена <strong>{{ it.price }} ₽</strong></div>
+          </div>
+
+          <div class="fav__actions">
+            <form method="post" action="{{ url_for('products.product_favorite_toggle', pid=it.id) }}" class="fav__form">
+              {{ fav_form.hidden_tag() }}
+              <input type="hidden" name="next" value="{{ request.full_path }}">
+              <button type="submit" name="action" value="remove" class="fav__btn fav__btn--danger">Удалить</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if pagination.pages > 1 %}
+      <nav class="pager">
+        {% if pagination.has_prev %}
+          <a class="pager__btn" href="{{ url_for('products.favorites_page', page=pagination.prev_num) }}">« Назад</a>
+        {% endif %}
+        <span class="pager__info">Стр. {{ pagination.page }} / {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+          <a class="pager__btn" href="{{ url_for('products.favorites_page', page=pagination.next_num) }}">Вперёд »</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% endif %}
+</section>
+
+{% endblock %}

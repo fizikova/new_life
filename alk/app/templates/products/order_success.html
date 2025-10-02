@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Заказ оформлен{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/order_success.css') }}">
+{% endblock %}
+{% block content %}
+
+<section class="success">
+  <div class="card">
+    <h2>Спасибо! Заказ №{{ order.id }} создан.</h2>
+    <p>Статус: <strong>{{ order.status }}</strong></p>
+    <p class="muted">Товары зарезервированы. После подтверждения/оплаты статус будет изменён на «продан».</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{ url_for('products.catalog') }}">Вернуться в каталог</a>
+      <a class="btn btn-ghost" href="{{ url_for('products.account_orders') }}">Мои заказы</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

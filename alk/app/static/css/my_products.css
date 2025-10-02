@@ -1,0 +1,83 @@
+:root{
+  --border:#e6dada;
+  --muted:#a38a8c;
+  --accent:#7a0e17;
+  --card:#fff8f6;
+}
+
+/* ===== базовые кнопки для блока .myprod ===== */
+.myprod .btn,
+.myprod a.btn,
+.myprod button.btn{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  height:40px !important;
+  padding:0 14px !important;
+  border-radius:.55rem !important;
+  line-height:1 !important;
+  box-sizing:border-box !important;
+  text-decoration:none !important;
+  cursor:pointer !important;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,"Noto Sans","Liberation Sans",sans-serif !important;
+  font-size:14px !important;
+  font-weight:600 !important;
+}
+/* сбрасываем только appearance у <button>, НЕ фон и бордер */
+.myprod button.btn{
+  appearance:none !important;
+  -webkit-appearance:none !important;
+}
+.myprod a.btn{ border:1px solid var(--border) !important; }
+.myprod .btn:hover{ filter:brightness(1.05); }
+
+/* варианты */
+.myprod .btn-primary{ background:#7a0e17 !important; color:#fff !important; border-color:#7a0e17 !important; }
+.myprod .btn-ghost  { background:#fff    !important; color:#3b2b2c !important; border:1px solid #e6dada !important; }
+.myprod .btn-danger { background:#5f2f33 !important; color:#fff !important; border-color:#5f2f33 !important; }
+
+/* ===== разметка страницы ===== */
+.myprod__head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.muted{ color:var(--muted); }
+
+.myprod__list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
+.myprod__row{
+  display:grid;
+  grid-template-columns: 90px 1fr auto;
+  gap:16px; align-items:center;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:.6rem;
+  padding:10px 12px;
+  box-shadow:0 2px 5px rgba(0,0,0,.05);
+}
+.myprod__thumb img{
+  width:80px; height:80px; object-fit:cover; border-radius:.4rem; background:#f3eaea; display:block;
+}
+.myprod__meta{ display:flex; flex-direction:column; gap:4px; }
+.myprod__title{ color:#3a2325; text-decoration:none; font-weight:700; }
+.myprod__title:hover{ text-decoration:underline; }
+.myprod__sub{ color:#6b5658; }
+.myprod__status{ font-size:.9rem; }
+.myprod__status--available{ color:#176d2a; }
+.myprod__status--reserved{ color:#b06600; }
+.myprod__status--sold{ color:#7a0e17; }
+
+/* ===== блок действий справа — пиксель‑перфект выравнивание ===== */
+.myprod__actions{ display:flex; gap:10px; align-items:stretch; }
+.myprod__actions .btn-wrap{
+  display:flex !important;
+  align-items:stretch !important;
+  height:40px !important;
+}
+.myprod__actions form.btn-wrap{
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  width:auto !important;
+  line-height:0 !important;
+}
+.myprod__actions .btn-wrap > .btn{ height:100% !important; }
+.myprod__actions .btn-wrap > .btn,
+.myprod__actions .btn-wrap > .btn *{ vertical-align:middle !important; }

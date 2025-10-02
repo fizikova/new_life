@@ -1,0 +1,145 @@
+/* =======================
+   Catalog (grid + filters)
+   ======================= */
+
+/* панель фильтров/сортировки */
+.catalog-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  margin:.5rem 0 1rem;
+}
+.catalog-head__filters{display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;}
+.catalog-head__filters .label{color:var(--muted); margin-right:.25rem;}
+
+.chip{
+  display:inline-block;
+  padding:.35rem .7rem;
+  border-radius:.75rem;
+  background:#f0e4e5;
+  color:#5e3f41;
+  text-decoration:none;
+  border:1px solid var(--border);
+}
+.chip--active{ background:var(--brand-2); color:#4a2c2e; font-weight:600; }
+
+.catalog-head__sort{display:flex; align-items:center; gap:.5rem; color:var(--muted);}
+.sort-form select{
+  border:1px solid var(--border);
+  border-radius:.5rem;
+  padding:.4rem .6rem;
+  background:#fff;
+}
+
+/* сетка */
+.catalog-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+@media (max-width: 900px){
+  .catalog-grid{ grid-template-columns:repeat(2,1fr); }
+}
+@media (max-width: 560px){
+  .catalog-grid{ grid-template-columns:1fr; }
+}
+
+/* карточка */
+.p-card{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:.75rem;
+  overflow:hidden;
+  box-shadow:0 2px 4px rgba(0,0,0,.04);
+  display:flex;
+  flex-direction:column;
+}
+.p-card__img{ width:100%; aspect-ratio:1/1; object-fit:cover; background:#f3eaea; }
+
+.p-card__body{
+  padding:.75rem;
+  padding-bottom:2.4rem;           /* место под плавающую кнопку избранного */
+  display:flex;
+  flex-direction:column;
+  gap:.25rem;
+}
+
+.p-card__title{
+  font-weight:600;
+  color:#3a2325;
+  text-decoration:none;
+}
+.p-card__title:hover{ text-decoration:underline; }
+
+.p-card__desc{ color:#7a6264; font-size:.95rem; min-height:1.3em; }
+
+/* рейтинг‑точки */
+.p-card__meta{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:.25rem;
+}
+.p-card__rating .dot{
+  display:inline-block;
+  width:8px; height:8px;
+  border-radius:50%;
+  background:#cdb7b8;
+  margin-right:4px;
+}
+.p-card__rating .dot--filled{ background:#6a1a20; }
+
+/* цена */
+.p-card__price{ display:flex; align-items:center; gap:.4rem; }
+.p-card__price .price-label{ color:var(--accent); }
+.p-card__price strong{ white-space:nowrap; }
+
+/* плавающая кнопка избранного (как в макете) */
+.p-card__fav{
+  position:absolute;
+  right:.6rem;
+  bottom:.6rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.fav-btn{
+  width:34px;
+  height:34px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:#fff;
+  color:#7a0e17;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1rem;
+  line-height:1;
+  box-shadow:0 2px 6px rgba(0,0,0,.08);
+  cursor:pointer;
+  transition:transform .12s ease, background .15s ease, box-shadow .15s ease;
+}
+.fav-btn:hover{ background:#ffecec; transform:translateY(-1px); }
+.fav-btn:disabled{ opacity:.6; cursor:not-allowed; }
+.fav-btn.is-active{ background:#ffe6e6; color:#7a0e17; }
+
+/* пусто / пагинация‑кнопка */
+.empty{ color:var(--muted); margin:1.5rem 0; }
+
+.load-more{
+  display:flex;
+  justify-content:center;
+  margin:24px 0 12px;
+}
+.btn-load{
+  display:inline-block;
+  background:#7a0e17;
+  color:#fff;
+  text-decoration:none;
+  padding:.6rem 1.2rem;
+  border-radius:.5rem;
+  box-shadow:0 2px 4px rgba(0,0,0,.08);
+}
+.btn-load:hover{ filter:brightness(1.05); }

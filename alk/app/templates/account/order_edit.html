@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Редактировать заказ #{{ order.id }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">
+{% endblock %}
+{% block content %}
+
+<div class="account-layout">
+
+  <aside class="account-sidebar">
+    <a class="a-btn a-btn--primary" href="{{ url_for('products.account_order_detail', oid=order.id) }}">← К деталям заказа</a>
+    <a class="a-btn" href="{{ url_for('products.account_orders') }}">Мои заказы</a>
+  </aside>
+
+  <section class="account-main">
+    <div class="orders-card">
+      <h2 class="orders-title">Редактировать заказ #{{ order.id }}</h2>
+
+      <form method="post" class="product-form" style="padding:0;">
+        {{ form.hidden_tag() }}
+
+        <div class="pf-grid">
+          <div class="pf-fields" style="grid-column: 1 / -1;">
+            <label class="field">
+              <span class="field__label">Имя</span>
+              {{ form.name(class="input") }}
+            </label>
+            <label class="field">
+              <span class="field__label">Адрес доставки</span>
+              {{ form.address(class="textarea", rows="3") }}
+            </label>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+              <label class="field">
+                <span class="field__label">Телефон</span>
+                {{ form.phone(class="input") }}
+              </label>
+              <label class="field">
+                <span class="field__label">Email</span>
+                {{ form.email(class="input") }}
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="field__label">Комментарий</span>
+              {{ form.comment(class="textarea", rows="3") }}
+            </label>
+          </div>
+        </div>
+
+        <div class="pf-actions" style="margin-top:.8rem;">
+          <button type="submit" class="btn-primary">{{ form.submit.label.text or 'Сохранить' }}</button>
+          <a href="{{ url_for('products.account_order_detail', oid=order.id) }}" class="btn-danger" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">
+            Отменить
+          </a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+</div>
+
+{% endblock %}

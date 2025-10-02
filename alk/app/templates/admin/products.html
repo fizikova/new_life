@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Админ • Товары{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block content %}
+<div class="admin-wrap">
+  <aside class="admin-aside">
+    <nav class="admin-nav">
+      <a class="admin-link" href="{{ url_for('admin.dashboard') }}">← Дэшборд</a>
+      <a class="admin-link" href="{{ url_for('admin.orders_list') }}">Заказы</a>
+      <a class="admin-link admin-link--accent" href="{{ url_for('admin.products_list') }}">Товары</a>
+      <a class="admin-link" href="{{ url_for('admin.imports_page') }}">Импорт</a>
+      <a class="admin-link" href="{{ url_for('admin.exports_page') }}">Экспорт</a>
+      <a class="admin-link" href="{{ url_for('admin.analytics') }}">Аналитика</a>
+    </nav>
+  </aside>
+
+  <section class="panel">
+    <h2>Товары</h2>
+
+    <form class="filters" method="get">
+      <input type="search" name="q" value="{{ q or '' }}" placeholder="Поиск по названию/описанию">
+      <select name="status">
+        <option value="">Любой статус</option>
+        {% for s in ['available','reserved','sold'] %}
+          <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <select name="category">
+        <option value="">Все категории</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if category_id==c.id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn">Применить</button>
+    </form>
+
+    <table class="table">
+      <thead><tr><th>ID</th><th>Название</th><th>Категория</th><th>Цена</th><th>Статус</th><th></th></tr></thead>
+      <tbody>
+      {% for it in items %}
+        <tr>
+          <td>{{ it.id }}</td>
+          <td><a href="{{ url_for('products.product_detail', pid=it.id) }}">{{ it.title }}</a></td>
+          <td>{{ it.category.name if it.category }}</td>
+          <td>{{ it.price }} ₽</td>
+          <td>{{ it.status }}</td>
+          <td>
+            <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
+              <a class="btn btn-ghost" href="{{ url_for('admin.admin_product_edit', pid=it.id) }}">Редактировать</a>
+              <form method="post" action="{{ url_for('admin.admin_product_delete', pid=it.id) }}"
+                    onsubmit="return confirm('Удалить товар?');">
+                {{ csrf_token() if csrf_token is defined }}
+                <button class="btn btn-danger" type="submit">Удалить</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

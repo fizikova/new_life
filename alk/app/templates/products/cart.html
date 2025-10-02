@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Корзина{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+{% endblock %}
+{% block content %}
+
+<section class="cart-layout">
+
+  <div class="cart-col">
+    <h2 class="section-title">Корзина</h2>
+
+    {% if not items %}
+      <p class="cart-empty">Ваша корзина пуста.</p>
+    {% else %}
+      <ul class="cart-list">
+        {% for ci in items %}
+          {% set p = ci.product %}
+          {% set img = (p.image_url if p.image_url and p.image_url.startswith('/static/') else (url_for('static', filename=p.image_url) if p.image_url else None)) %}
+          <li class="cart-item">
+            <a href="{{ url_for('products.product_detail', pid=p.id) }}" class="ci-thumb">
+              <img src="{{ img or 'https://placehold.co/140x140?text=%20' }}" alt="{{ p.title }}">
+            </a>
+            <div class="ci-info">
+              <a href="{{ url_for('products.product_detail', pid=p.id) }}" class="ci-title">{{ p.title }}</a>
+              <div class="ci-price">{{ p.price }} ₽</div>
+            </div>
+            <div class="ci-actions">
+              <form method="post" action="{{ url_for('products.cart_remove', pid=p.id) }}">
+                {{ csrf_token() if csrf_token is defined }}
+                <button type="submit" class="btn-danger">Удалить</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+  <aside class="checkout-col">
+    <h3 class="section-title section-title--alt">Оформление</h3>
+
+    <div class="checkout-card">
+      {% if not items %}
+        <p>Добавьте товары в корзину, чтобы оформить заказ.</p>
+      {% else %}
+        <form method="post" action="{{ url_for('products.checkout') }}">
+          {{ form.hidden_tag() }}
+
+          <label>Имя
+            {{ form.name(class="input") }}
+          </label>
+
+          <label>Адрес доставки
+            {{ form.address(class="input") }}
+          </label>
+
+          <label>Номер телефона
+            {{ form.phone(class="input") }}
+          </label>
+
+          <label>Почта
+            {{ form.email(class="input") }}
+          </label>
+
+          <label>Комментарий к заказу
+            {{ form.comment(class="textarea") }}
+          </label>
+
+          <div class="checkout-actions">
+            <button type="reset" class="btn-ghost">Сбросить</button>
+            <button type="submit" class="btn-primary">Оформить</button>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </aside>
+
+</section>
+
+{% endblock %}

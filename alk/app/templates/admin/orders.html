@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Админ • Заказы{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+{% block content %}
+
+<div class="admin-wrap">
+  <aside class="admin-aside">
+    <nav class="admin-nav">
+      <a class="admin-link" href="{{ url_for('admin.dashboard') }}">← Дэшборд</a>
+      <a class="admin-link admin-link--accent" href="{{ url_for('admin.orders_list') }}">Заказы</a>
+      <a class="admin-link" href="{{ url_for('admin.products_list') }}">Товары</a>
+      <a class="admin-link" href="{{ url_for('admin.imports_page') }}">Импорт</a>
+      <a class="admin-link" href="{{ url_for('admin.exports_page') }}">Экспорт</a>
+      <a class="admin-link" href="{{ url_for('admin.analytics') }}">Аналитика</a>
+    </nav>
+  </aside>
+
+  <section class="panel">
+    <h2>Заказы</h2>
+
+    <form class="filters" method="get">
+      <select name="status">
+        <option value="">Все статусы</option>
+        {% for s in ['pending','paid','shipped','completed','cancelled'] %}
+          <option value="{{ s }}" {% if request.args.get('status')==s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn">Применить</button>
+    </form>
+
+    <table class="table">
+      <thead><tr><th>ID/Дата</th><th>Покупатель</th><th>Сумма</th><th>Статус</th><th>Позиции</th><th>Действия</th></tr></thead>
+      <tbody>
+      {% for o in orders %}
+        <tr>
+          <td>#{{ o.id }}<br><small>{{ o.created_at }}</small></td>
+          <td>{{ o.name }}<br><small>{{ o.email or '' }}</small></td>
+          <td><strong>{{ o.total }} ₽</strong></td>
+          <td><span class="badge">{{ o.status }}</span></td>
+          <td>
+            <ul style="margin:0; padding-left:1rem;">
+              {% for oi,p in (order_items_map.get(o.id) or []) %}
+                <li>{{ p.title }} — {{ oi.quantity }} × {{ oi.price }} ₽</li>
+              {% endfor %}
+            </ul>
+          </td>
+          <td>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+              {% for s in ['pending','paid','shipped','completed','cancelled'] %}
+                <form method="post" action="{{ url_for('admin.order_set_status', oid=o.id, new_status=s) }}">
+                  {{ csrf_token() if csrf_token is defined }}
+                  <button class="btn {% if s=='completed' %}btn-primary{% elif s=='cancelled' %}btn-danger{% endif %}"
+                          {% if o.status==s %}disabled{% endif %}>
+                    {{ s }}
+                  </button>
+                </form>
+              {% endfor %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

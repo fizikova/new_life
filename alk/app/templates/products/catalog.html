@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Каталог{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/catalog.css') }}">
+{% endblock %}
+{% block content %}
+
+<section class="catalog-head">
+  <div class="catalog-head__filters">
+    <span class="label">Показать:</span>
+
+    <a class="chip {% if not condition %}chip--active{% endif %}"
+       href="{{ url_for('products.catalog',
+                        q=q, category=category_id, sort=sort, page=1) }}">
+      Все
+    </a>
+
+    <a class="chip {% if condition=='new' %}chip--active{% endif %}"
+       href="{{ url_for('products.catalog',
+                        q=q, category=category_id, cond='new', sort=sort, page=1) }}">
+      Только новое
+    </a>
+
+    <a class="chip {% if condition=='vintage' %}chip--active{% endif %}"
+       href="{{ url_for('products.catalog',
+                        q=q, category=category_id, cond='vintage', sort=sort, page=1) }}">
+      Только винтаж
+    </a>
+  </div>
+
+  <div class="catalog-head__sort">
+    <label for="sort">Сортировать по:</label>
+    <form method="get" class="sort-form">
+      <input type="hidden" name="q" value="{{ q }}">
+      <input type="hidden" name="category" value="{{ category_id or '' }}">
+      <input type="hidden" name="cond" value="{{ condition or '' }}">
+      <select id="sort" name="sort" onchange="this.form.submit()">
+        <option value="popularity" {% if sort=='popularity' %}selected{% endif %}>Популярности</option>
+        <option value="date_new"   {% if sort=='date_new' %}selected{% endif %}>Новинкам</option>
+        <option value="price_asc"  {% if sort=='price_asc' %}selected{% endif %}>Цене: от дешевых</option>
+        <option value="price_desc" {% if sort=='price_desc' %}selected{% endif %}>Цене: от дорогих</option>
+      </select>
+    </form>
+  </div>
+</section>
+
+<section class="catalog-grid">
+  {% for it in items %}
+    <article class="p-card">
+      <a class="p-card__imglink" href="{{ url_for('products.product_detail', pid=it.id) }}">
+        {% set img = (it.image_url if it.image_url and it.image_url.startswith('/static/')
+                      else (url_for('static', filename=it.image_url) if it.image_url else None)) %}
+        <img class="p-card__img"
+             src="{{ img or 'https://placehold.co/400x400?text=%20' }}"
+             alt="{{ it.title }}">
+      </a>
+
+      <div class="p-card__body">
+        <a class="p-card__title" href="{{ url_for('products.product_detail', pid=it.id) }}">{{ it.title }}</a>
+        <div class="p-card__desc">{{ (it.description or '')[:60] }}{% if it.description and it.description|length > 60 %}…{% endif %}</div>
+
+        <div class="p-card__meta">
+          <div class="p-card__rating" aria-label="Популярность {{ it.rating_avg or 0 }}">
+            {% set filled = (it.rating_avg or 0)|int %}
+            {% for i in range(5) %}
+              <span class="dot {% if i < filled %}dot--filled{% endif %}"></span>
+            {% endfor %}
+          </div>
+
+          <div class="p-card__price">
+            <span class="price-label">Цена</span>
+            <strong>{{ it.price }} ₽</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-card__fav">
+        {% if current_user.is_authenticated %}
+          <form method="post" action="{{ url_for('products.product_favorite_toggle', pid=it.id) }}">
+            {{ fav_form.hidden_tag() }}
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            {% set is_fav = it.id in fav_ids %}
+            <button class="fav-btn {% if is_fav %}is-active{% endif %}" type="submit" name="action" value="{{ 'remove' if is_fav else 'add' }}" aria-label="Избранное">
+              ♥
+            </button>
+          </form>
+        {% else %}
+          <button class="fav-btn" type="button" disabled title="Войдите, чтобы добавить в избранное">♡</button>
+        {% endif %}
+      </div>
+    </article>
+  {% else %}
+    <p class="empty">Ничего не найдено.</p>
+  {% endfor %}
+</section>
+
+{% if pagination.has_next %}
+  <div class="load-more">
+    <a class="btn-load"
+       href="{{ url_for('products.catalog',
+                        page=pagination.next_num, q=q, category=category_id, cond=condition, sort=sort) }}">
+      Загрузить ещё
+    </a>
+  </div>
+{% endif %}
+
+{% endblock %}

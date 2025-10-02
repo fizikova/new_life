@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Администрирование{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+{% block content %}
+
+<div class="admin-wrap">
+  <aside class="admin-aside">
+    <nav class="admin-nav">
+      <a class="admin-link admin-link--accent" href="{{ url_for('admin.dashboard') }}">Дэшборд</a>
+      <a class="admin-link" href="{{ url_for('admin.orders_list') }}">Заказы</a>
+      <a class="admin-link" href="{{ url_for('admin.products_list') }}">Товары</a>
+      <a class="admin-link" href="{{ url_for('admin.imports_page') }}">Импорт</a>
+      <a class="admin-link" href="{{ url_for('admin.exports_page') }}">Экспорт</a>
+      <a class="admin-link" href="{{ url_for('admin.analytics') }}">Аналитика</a>
+    </nav>
+  </aside>
+
+  <section>
+    <div class="tiles">
+      <div class="tile"><h3>Заказы</h3><div class="num">{{ totals.orders }}</div><a class="btn btn-ghost" href="{{ url_for('admin.orders_list') }}">Открыть</a></div>
+      <div class="tile"><h3>Товары</h3><div class="num">{{ totals.products }}</div><a class="btn btn-ghost" href="{{ url_for('admin.products_list') }}">Открыть</a></div>
+      <div class="tile"><h3>Пользователи</h3><div class="num">{{ totals.users }}</div></div>
+      <div class="tile"><h3>Импорт / Экспорт</h3><div class="num">{{ totals.imports }} / {{ totals.exports }}</div>
+        <div style="display:flex;gap:.5rem; margin-top:.4rem;">
+          <a class="btn btn-primary" href="{{ url_for('admin.imports_page') }}">Импорт</a>
+          <a class="btn btn-primary" href="{{ url_for('admin.exports_page') }}">Экспорт</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% endblock %}

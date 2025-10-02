@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+{% block content %}
+
+<section class="auth">
+  <div class="auth__card">
+    <h2>Регистрация</h2>
+    <form method="post" class="auth__form">
+      {{ form.hidden_tag() }}
+      <label class="field">
+        <span class="field__label">Имя</span>
+        {{ form.name(class="input", size=32, placeholder="Ваше имя") }}
+      </label>
+      <label class="field">
+        <span class="field__label">Email</span>
+        {{ form.email(class="input", size=32, placeholder="you@example.com") }}
+      </label>
+      <label class="field">
+        <span class="field__label">Пароль</span>
+        {{ form.password(class="input", placeholder="••••••") }}
+      </label>
+      <label class="field">
+        <span class="field__label">Повтор пароля</span>
+        {{ form.confirm(class="input", placeholder="••••••") }}
+      </label>
+      {{ form.submit(class_="btn btn-primary") }}
+    </form>
+    <p class="auth__hint">
+      Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a>
+    </p>
+  </div>
+</section>
+
+{% endblock %}

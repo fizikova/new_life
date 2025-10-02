@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/detail.css') }}">
+{% endblock %}
+{% block content %}
+
+<article class="pdetail">
+  <div class="pdetail__media">
+    {% set img = (item.image_url if item.image_url and item.image_url.startswith('/static/')
+                  else (url_for('static', filename=item.image_url) if item.image_url else None)) %}
+    <div class="media-box">
+      <img src="{{ img or 'https://placehold.co/800x800?text=%20' }}" alt="{{ item.title }}">
+      {% if item.status != 'available' %}
+      <span class="badge badge--{{ item.status }}">
+        {{ 'Зарезервирован' if item.status=='reserved' else 'Продан' }}
+      </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="pdetail__info">
+    <h2 class="title">{{ item.title }}</h2>
+
+    <div class="price-row">
+      <div class="rating">
+        {% set filled = (item.rating_avg or 0)|int %}
+        {% for i in range(5) %}
+          <span class="dot {% if i < filled %}is-filled{% endif %}"></span>
+        {% endfor %}
+        <span class="rating__num">{{ item.rating_avg|round(1) }}/5</span>
+      </div>
+      <div class="price"><span>Цена</span><strong>{{ item.price }} ₽</strong></div>
+    </div>
+
+    <div class="meta">
+      <div>Состояние: <strong>{{ 'Новое' if item.item_condition=='new' else 'Винтаж' }}</strong></div>
+      {% if item.category %}<div>Категория: <strong>{{ item.category.name }}</strong></div>{% endif %}
+    </div>
+
+    <div class="actions">
+      {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('products.product_favorite_toggle', pid=item.id) }}">
+          {{ fav_form.hidden_tag() }}
+          <input type="hidden" name="next" value="{{ request.full_path }}">
+          {% if is_fav %}
+            <button type="submit" name="action" value="remove" class="btn btn-ghost">❤️ Убрать</button>
+          {% else %}
+            <button type="submit" name="action" value="add" class="btn btn-ghost">♡ В избранное</button>
+          {% endif %}
+        </form>
+
+        {% if item.status == 'available' %}
+          <form method="post" action="{{ url_for('products.cart_add', pid=item.id) }}">
+            {{ fav_form.hidden_tag() }}
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-primary">🛒 В корзину</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">Войдите, чтобы добавить в избранное и корзину</a>
+      {% endif %}
+    </div>
+
+    {% if item.description %}
+      <div class="desc">
+        <h3>Описание</h3>
+        <p>{{ item.description }}</p>
+      </div>
+    {% endif %}
+  </div>
+</article>
+
+{% endblock %}

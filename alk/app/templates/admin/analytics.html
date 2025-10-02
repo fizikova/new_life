@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Админ • Аналитика{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block content %}
+<div class="admin-wrap">
+  <aside class="admin-aside">
+    <nav class="admin-nav">
+      <a class="admin-link" href="{{ url_for('admin.dashboard') }}">← Дэшборд</a>
+      <a class="admin-link" href="{{ url_for('admin.orders_list') }}">Заказы</a>
+      <a class="admin-link" href="{{ url_for('admin.products_list') }}">Товары</a>
+      <a class="admin-link" href="{{ url_for('admin.imports_page') }}">Импорт</a>
+      <a class="admin-link" href="{{ url_for('admin.exports_page') }}">Экспорт</a>
+      <a class="admin-link admin-link--accent" href="{{ url_for('admin.analytics') }}">Аналитика</a>
+    </nav>
+  </aside>
+
+  <section class="panel">
+    <h2>Аналитика</h2>
+
+    <form class="filters" method="get">
+      <input type="date" name="from" value="{{ date_from }}">
+      <input type="date" name="to" value="{{ date_to }}">
+      <button class="btn">Применить</button>
+    </form>
+
+    <div style="display:grid; grid-template-columns:1fr; gap:14px;">
+      <div class="tile">
+        <h3>Ежедневная сводка (orders_daily_summary)</h3>
+        <table class="table">
+          <thead><tr><th>Дата</th><th>Заказов</th><th>Выручка</th><th>Средний чек</th></tr></thead>
+          <tbody>
+          {% for r in daily %}
+            <tr>
+              <td>{{ r.order_date }}</td>
+              <td>{{ r.orders_count }}</td>
+              <td>{{ r.total_revenue }}</td>
+              <td>{{ r.avg_order_value }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tile">
+        <h3>Продажи по категориям</h3>
+        <table class="table">
+          <thead><tr><th>ID</th><th>Категория</th><th>Шт.</th><th>Выручка</th></tr></thead>
+          <tbody>
+          {% for r in by_cat %}
+            <tr>
+              <td>{{ r.category_id }}</td>
+              <td>{{ r.category_name }}</td>
+              <td>{{ r.items_sold }}</td>
+              <td>{{ r.total_revenue }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

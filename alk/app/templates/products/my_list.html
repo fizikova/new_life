@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Мои товары{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/my_products.css') }}">
+{% endblock %}
+{% block content %}
+
+<section class="myprod">
+  <header class="myprod__head">
+    <h2>Мои товары</h2>
+    <a class="btn btn-primary" href="{{ url_for('products.product_new') }}">+ Добавить товар</a>
+  </header>
+
+  {% if not items %}
+    <p class="muted">Пока нет товаров. <a href="{{ url_for('products.product_new') }}">Добавьте первый</a>.</p>
+  {% else %}
+    <ul class="myprod__list">
+      {% for it in items %}
+        {% set img = (it.image_url if it.image_url and it.image_url.startswith('/static/')
+                      else (url_for('static', filename=it.image_url) if it.image_url else None)) %}
+        <li class="myprod__row">
+          <a class="myprod__thumb" href="{{ url_for('products.product_detail', pid=it.id) }}">
+            <img src="{{ img or 'https://placehold.co/80x80?text=%20' }}" alt="{{ it.title }}">
+          </a>
+
+          <div class="myprod__meta">
+            <a class="myprod__title" href="{{ url_for('products.product_detail', pid=it.id) }}">{{ it.title }}</a>
+            <div class="myprod__sub">
+              {{ it.price }} ₽ • {{ 'Новое' if it.item_condition=='new' else 'Винтаж' }}
+              {% if it.category %} • {{ it.category.name }}{% endif %}
+            </div>
+            <div class="myprod__status myprod__status--{{ it.status }}">
+              Статус: {{ 'Доступен' if it.status=='available' else ('В резерве' if it.status=='reserved' else 'Продан') }}
+            </div>
+          </div>
+          <div class="myprod__actions">
+            <div class="btn-wrap">
+              <a class="btn btn-ghost" href="{{ url_for('products.product_edit', pid=it.id) }}">Редактировать</a>
+            </div>
+            <form class="btn-wrap"
+                  method="post"
+                  action="{{ url_for('products.product_delete', pid=it.id) }}"
+                  onsubmit="return confirm('Удалить товар?');">
+              <button type="submit" class="btn btn-danger">Удалить</button>
+            </form>
+          </div>
+
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>
+
+{% endblock %}

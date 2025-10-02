@@ -1,0 +1,196 @@
+:root{
+  --brand:#9b5156;
+  --ink:#3b2b2c;
+  --muted:#a38a8c;
+  --card:#fff8f6;
+  --panel:#fbf0ee;
+  --border:#e6dada;
+  --accent:#7a0e17;
+}
+
+/* раскладка */
+.account-layout{
+  display:grid; grid-template-columns: 260px 1fr; gap:20px;
+}
+@media (max-width: 980px){ .account-layout{ grid-template-columns:1fr; } }
+
+/* сайдбар */
+.account-sidebar{ display:flex; flex-direction:column; gap:10px; }
+.a-btn{
+  display:inline-block; padding:.55rem .9rem; border-radius:.5rem;
+  background:#d8b7bb; color:#3a2325; border:1px solid var(--border); text-align:left;
+}
+.a-btn--primary{ background:#b3767b; color:#fff; }
+.a-btn:hover{ filter:brightness(1.03); }
+
+/* блок заказов */
+.orders-card{
+  background:var(--panel); border:1px solid var(--border); border-radius:.6rem; padding:18px;
+  box-shadow:0 2px 5px rgba(0,0,0,.05);
+}
+.orders-title{ text-align:center; margin:0 0 12px; color:#4a2c2e; }
+.muted{ color:var(--muted); }
+
+.orders-list{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; }
+.order-row{
+  display:grid; grid-template-columns: 1fr 120px 140px; gap:12px; align-items:center;
+  background:#5f0f18; color:#fff; padding:10px 12px; border-radius:.5rem;
+}
+.order-date{ font-weight:600; }
+.order-sum{ text-align:right; font-weight:700; }
+.order-actions{ display:flex; gap:8px; justify-content:flex-end; align-items:center; }
+.icon-btn{
+  background:#fff; color:#5f0f18; border:none; border-radius:.4rem; padding:.35rem .55rem; text-decoration:none;
+}
+.icon-btn:hover{ filter:brightness(0.95); }
+.inline{ display:inline; }
+.badge{ background:#fff; color:#5f0f18; border-radius:.4rem; padding:.2rem .5rem; font-weight:700; }
+
+/* пагер */
+.pager{ display:flex; justify-content:center; align-items:center; gap:.75rem; margin-top:1rem; }
+.pager__btn{ border:1px solid var(--border); padding:.4rem .7rem; border-radius:.5rem; text-decoration:none; color:var(--ink); }
+.pager__btn:hover{ background:#f6efef; }
+.pager__info{ color:var(--muted); }
+
+/* Модалка */
+.modal{ position:fixed; inset:0; display:none; z-index:1000; }
+.modal[aria-hidden="false"]{ display:block; }
+.modal__backdrop{ position:absolute; inset:0; background:rgba(0,0,0,.35); }
+.modal__dialog{
+  position:relative; margin:6vh auto 0; max-width:820px; background:#fff; border-radius:.7rem;
+  box-shadow:0 10px 30px rgba(0,0,0,.25); overflow:hidden;
+}
+.modal__header{ display:flex; justify-content:space-between; align-items:center; padding:.8rem 1rem; background:#f7efee; border-bottom:1px solid var(--border); }
+.modal__close{ background:transparent; border:none; font-size:1.25rem; line-height:1; cursor:pointer; }
+
+/* форма товара в модалке */
+.product-form{ padding:14px; }
+.pf-grid{
+  display:grid; grid-template-columns: 170px 1fr 260px; gap:16px; align-items:start;
+}
+@media (max-width: 860px){
+  .pf-grid{ grid-template-columns: 1fr; }
+}
+.photo-box{
+  width:100%; height:180px; background:#f3eaea; border:1px solid var(--border); border-radius:.5rem;
+  display:flex; align-items:center; justify-content:center; color:#a38a8c;
+  margin-bottom:.5rem;
+}
+.file-label{ display:block; }
+.file-input{ width:100%; }
+.pf-fields{ display:flex; flex-direction:column; gap:.6rem; }
+.input, .select, .textarea{
+  width:100%; border:1px solid var(--border); border-radius:.45rem; padding:.5rem .6rem; background:#fff;
+}
+.textarea{ min-height:170px; resize:vertical; }
+.pf-cond{ color:#4a2c2e; display:flex; flex-direction:column; gap:.3rem; }
+.radios{ display:flex; gap:10px; }
+.radio{ display:flex; align-items:center; gap:.3rem; }
+.pf-cat{}
+.pf-desc {}
+
+.pf-actions{
+  display:flex; gap:.6rem; justify-content:flex-start; margin-top:.5rem;
+}
+.btn-primary{
+  background:#7a0e17; color:#fff; border:none; border-radius:.45rem; padding:.5rem 1rem; cursor:pointer;
+}
+.btn-danger{
+  background:#5f2f33; color:#fff; border:none; border-radius:.45rem; padding:.5rem .9rem; cursor:pointer;
+}
+.btn-primary:hover, .btn-danger:hover{ filter:brightness(1.05); }
+
+/* строка заказа: оставляем текущую сетку, лишь включаем единое выравнивание */
+.orders-list .order-row{
+  display:grid;
+  grid-template-columns: 1fr 140px 148px; /* дата | сумма | действия */
+  gap:12px;
+  align-items:center;           /* центруем по вертикали элементы строки */
+  min-height:56px;
+}
+
+/* сумма — по вертикали центр, по горизонтали вправо */
+.orders-list .order-sum{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  font-weight:700;
+  line-height:1;
+}
+
+.orders-list .order-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+}
+
+.orders-list .order-actions form{
+  display:inline-block;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+
+.orders-list .icon-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:40px;
+  height:40px;
+  padding:0;
+  border:none;
+  border-radius:.5rem;
+  background:#fff;
+  color:#5f0f18;
+  text-decoration:none;
+  font-size:18px;
+  line-height:1;
+  cursor:pointer;
+}
+.orders-list .icon-btn:hover{ filter:brightness(0.95); }
+
+.orders-list .badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:40px;
+  padding:0 .6rem;
+  border-radius:.5rem;
+  background:#fff;
+  color:#5f0f18;
+  font-weight:700;
+}
+
+.order-actions{
+  display:flex;
+  gap:8px;
+  justify-content:flex-end;
+  align-items:stretch;      /* тянем детей по высоте */
+}
+.order-actions .btn-wrap{
+  display:flex !important;
+  align-items:stretch !important;
+  height:36px !important;   /* единая высота для всех кнопок в блоке */
+}
+.order-actions form.btn-wrap{
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  width:auto !important;
+  line-height:0 !important; /* убираем влияние baseline у формы */
+}
+.order-actions .btn-wrap > .icon-btn{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  height:100% !important;
+  line-height:1 !important;
+}
+
+/* чтобы суммы/даты в строке заказа красиво центрировались по вертикали */
+.order-row .order-date,
+.order-row .order-sum,
+.order-row .order-actions { align-self: center; }

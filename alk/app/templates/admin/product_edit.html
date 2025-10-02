@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Админ • Редактирование товара{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<style>
+.form-grid{display:grid; grid-template-columns: 260px 1fr; gap:16px;}
+@media (max-width: 860px){ .form-grid{ grid-template-columns:1fr; } }
+.preview{
+  width:100%; aspect-ratio:1/1; object-fit:cover;
+  background:#f3eaea; border:1px solid var(--border); border-radius:.5rem;
+}
+.input, .select, .textarea{
+  width:100%; border:1px solid var(--border); border-radius:.45rem; padding:.5rem .6rem; background:#fff;
+}
+.textarea{ min-height:180px; resize:vertical; }
+.row{ display:flex; gap:.6rem; flex-wrap:wrap; }
+.help{ color:var(--muted); font-size:.9rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-wrap">
+  <aside class="admin-aside">
+    <nav class="admin-nav">
+      <a class="admin-link" href="{{ url_for('admin.dashboard') }}">← Дэшборд</a>
+      <a class="admin-link" href="{{ url_for('admin.products_list') }}">К списку товаров</a>
+    </nav>
+  </aside>
+
+  <section class="panel">
+    <h2>Редактирование товара #{{ item.id }}</h2>
+
+    <form method="post" class="form-grid">
+      {{ csrf_token() if csrf_token is defined }}
+
+      <div>
+        {% set img = (item.image_url if item.image_url and item.image_url.startswith('/static/')
+                      else (url_for('static', filename=item.image_url) if item.image_url else None)) %}
+        <img class="preview" src="{{ img or 'https://placehold.co/600x600?text=Фото' }}" alt="">
+        <div class="help" style="margin-top:.5rem;">
+          Изображение редактировать нельзя.
+        </div>
+      </div>
+
+      <div>
+        <div class="row">
+          <input class="input" type="text" name="title" value="{{ item.title }}" placeholder="Название" required>
+          <input class="input" type="text" name="price" value="{{ item.price }}" placeholder="Цена" required>
+        </div>
+
+        <div class="row">
+          <select class="select" name="item_condition" required>
+            <option value="new"     {% if item.item_condition=='new' %}selected{% endif %}>Новое</option>
+            <option value="vintage" {% if item.item_condition=='vintage' %}selected{% endif %}>Винтаж</option>
+          </select>
+
+          <select class="select" name="category_id">
+            <option value="">— Без категории —</option>
+            {% for c in categories %}
+              <option value="{{ c.id }}" {% if item.category_id==c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+
+          <select class="select" name="status" required>
+            <option value="available" {% if item.status=='available' %}selected{% endif %}>Доступен</option>
+            <option value="reserved"  {% if item.status=='reserved' %}selected{% endif %}>В резерве</option>
+            <option value="sold"      {% if item.status=='sold' %}selected{% endif %}>Продан</option>
+          </select>
+        </div>
+
+        <textarea class="textarea" name="description" placeholder="Описание">{{ item.description or '' }}</textarea>
+
+        <div class="row" style="margin-top:.6rem;">
+          <button class="btn btn-primary" type="submit">Сохранить</button>
+          <a class="btn" href="{{ url_for('admin.products_list') }}">Отмена</a>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Заказ #{{ order.id }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">
+{% endblock %}
+{% block content %}
+
+<div class="account-layout">
+
+  <aside class="account-sidebar">
+    <a class="a-btn a-btn--primary" href="{{ url_for('products.account_orders') }}">← Мои заказы</a>
+    <a class="a-btn" href="{{ url_for('products.catalog') }}">Каталог</a>
+  </aside>
+
+  <section class="account-main">
+    <div class="orders-card">
+      <h2 class="orders-title">Заказ #{{ order.id }}</h2>
+
+      <ul class="orders-list" style="margin-bottom:12px;">
+        <li class="order-row">
+          <div class="order-date">
+            {{ order.created_at.strftime("%d.%m.%Y %H:%M") }}
+            <div class="muted" style="font-weight:400;">Статус: <strong>{{ order.status }}</strong></div>
+          </div>
+
+          <div class="order-sum">{{ order.total }} ₽</div>
+
+          <!-- Кнопки сверху: одинаковая обёртка для ссылки и формы -->
+          <div class="order-actions">
+            {% if order.status in ['pending','paid'] %}
+              <div class="btn-wrap">
+                <a class="icon-btn" title="Редактировать" href="{{ url_for('products.account_order_edit', oid=order.id) }}">✂</a>
+              </div>
+              <form method="post"
+                    action="{{ url_for('products.account_order_cancel', oid=order.id) }}"
+                    class="btn-wrap"
+                    onsubmit="return confirm('Отменить заказ #{{ order.id }}?');">
+                {{ csrf_token() if csrf_token is defined }}
+                <button class="icon-btn" type="submit" title="Отменить">✖</button>
+              </form>
+            {% else %}
+              <span class="badge">{{ order.status }}</span>
+            {% endif %}
+          </div>
+        </li>
+      </ul>
+
+      <h3 class="orders-title" style="margin-top:6px;">Состав заказа</h3>
+      <div style="background:#fff;border:1px solid var(--border);border-radius:.5rem;overflow:hidden;">
+        <table style="width:100%; border-collapse:collapse;">
+          <thead>
+            <tr style="background:#f7efee;">
+              <th style="text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--border);">Товар</th>
+              <th style="text-align:center;padding:.6rem .8rem;border-bottom:1px solid var(--border);">Кол-во</th>
+              <th style="text-align:right;padding:.6rem .8rem;border-bottom:1px solid var(--border);">Цена</th>
+              <th style="text-align:right;padding:.6rem .8rem;border-bottom:1px solid var(--border);">Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for oi, p in pairs %}
+              <tr>
+                <td style="padding:.55rem .8rem;border-bottom:1px solid var(--border);">
+                  <a href="{{ url_for('products.product_detail', pid=p.id) }}" style="color:#3a2325;text-decoration:none;">
+                    {{ p.title }}
+                  </a>
+                </td>
+                <td style="padding:.55rem .8rem;border-bottom:1px solid var(--border); text-align:center;">{{ oi.quantity }}</td>
+                <td style="padding:.55rem .8rem;border-bottom:1px solid var(--border); text-align:right;">{{ oi.price }} ₽</td>
+                <td style="padding:.55rem .8rem;border-bottom:1px solid var(--border); text-align:right;">
+                  {{ (oi.price * oi.quantity)|round(2) }} ₽
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" style="padding:.7rem .8rem; text-align:right; font-weight:700;">Итого</td>
+              <td style="padding:.7rem .8rem; text-align:right; font-weight:700;">{{ order.total }} ₽</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <h3 class="orders-title" style="margin-top:14px;">Доставка</h3>
+      <div style="background:#fff;border:1px solid var(--border);border-radius:.5rem;padding:.8rem;">
+        <p><strong>Имя:</strong> {{ order.name }}</p>
+        <p><strong>Адрес:</strong> {{ order.address }}</p>
+        {% if order.phone %}<p><strong>Телефон:</strong> {{ order.phone }}</p>{% endif %}
+        {% if order.email %}<p><strong>Email:</strong> {{ order.email }}</p>{% endif %}
+        {% if order.comment %}<p><strong>Комментарий:</strong> {{ order.comment }}</p>{% endif %}
+      </div>
+
+      {% if order.status in ['pending','paid'] %}
+      <!-- Нижние кнопки: тот же паттерн выравнивания -->
+      <div class="order-actions order-actions--bottom" style="margin-top:12px;">
+        <div class="btn-wrap">
+          <a class="icon-btn" href="{{ url_for('products.account_order_edit', oid=order.id) }}">✂ Редактировать</a>
+        </div>
+        <form method="post"
+              action="{{ url_for('products.account_order_cancel', oid=order.id) }}"
+              class="btn-wrap"
+              onsubmit="return confirm('Отменить заказ #{{ order.id }}?');">
+          {{ csrf_token() if csrf_token is defined }}
+          <button class="icon-btn" type="submit">✖ Отменить</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Новый товар' if mode=='create' else 'Редактирование товара' }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/product_form.css') }}">
+{% endblock %}
+{% block content %}
+
+<article class="pf">
+  <header class="pf__head">
+    <h2>{{ 'Новый товар' if mode=='create' else 'Редактирование товара' }}</h2>
+    <p class="muted">Заполните карточку — фото, название, цена, состояние и описание.</p>
+  </header>
+
+  <form method="post" enctype="multipart/form-data" class="pf__form">
+    {{ form.hidden_tag() }}
+
+    <div class="pf__grid">
+      <div class="pf__photo">
+        <div class="photo-box">
+          {% if form.image.data or (item and item.image_url) %}
+            {% if item and item.image_url %}
+              {% set img = (item.image_url if item.image_url.startswith('/static/') else url_for('static', filename=item.image_url)) %}
+              <img src="{{ img }}" alt="" class="photo-preview">
+            {% else %}
+              <span class="muted">Фото</span>
+            {% endif %}
+          {% else %}
+            <span class="muted">Фото</span>
+          {% endif %}
+        </div>
+        <label class="file-label">
+          {{ form.image(class="file-input") }}
+        </label>
+      </div>
+
+      <div class="pf__fields">
+        <label class="field">
+          <span class="field__label">Название</span>
+          {{ form.title(class="input", placeholder="Например, куртка оверсайз") }}
+        </label>
+
+        <label class="field">
+          <span class="field__label">Цена (₽)</span>
+          {{ form.price(class="input", step="0.01", placeholder="0.00") }}
+        </label>
+
+        <label class="field">
+          <span class="field__label">Категория</span>
+          {{ form.category_id(class="select") }}
+        </label>
+
+        <label class="field">
+          <span class="field__label">Состояние</span>
+          {{ form.item_condition(class="select") }}
+        </label>
+      </div>
+
+      <div class="pf__desc field field--full">
+        <span class="field__label">Описание</span>
+        {{ form.description(class="textarea", rows="6", placeholder="Материал, замеры, состояние...") }}
+      </div>
+    </div>
+
+    <div class="pf__actions">
+      {{ form.submit(class_="btn btn-primary") }}
+      <a class="btn btn-ghost" href="{{ url_for('products.my_products') }}">Отмена</a>
+    </div>
+  </form>
+</article>
+
+{% endblock %}

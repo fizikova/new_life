@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Мои заказы{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">
+{% endblock %}
+{% block content %}
+
+<div class="account-layout">
+
+  <aside class="account-sidebar">
+    <p class="a-btn a-btn--primary">Личный кабинет</p>
+    <button class="a-btn" type="button" data-open="createProductModal">Создать карточку товара</button>
+  </aside>
+
+  <section class="account-main">
+    <div class="orders-card">
+      <h2 class="orders-title">История заказов:</h2>
+
+      {% if not orders %}
+        <p class="muted">Пока нет заказов.</p>
+      {% else %}
+        <ul class="orders-list">
+          {% for o in orders %}
+            <li class="order-row">
+              <div class="order-date">{{ o.created_at.strftime("%d.%m.%Y") }}</div>
+              <div class="order-sum">{{ o.total }} ₽</div>
+              <div class="order-actions">
+                <a class="icon-btn" title="Просмотр" href="{{ url_for('products.account_order_detail', oid=o.id) }}">👁</a>
+
+                {% if o.status in ['pending','paid'] %}
+                  <a class="icon-btn" title="Редактировать" href="{{ url_for('products.account_order_edit', oid=o.id) }}">✂</a>
+                  <form method="post" action="{{ url_for('products.account_order_cancel', oid=o.id) }}" class="inline icon-btn">
+                    {{ csrf_token() if csrf_token is defined }}
+                    <button class="icon-btn" type="submit" title="Отменить">✖</button>
+                  </form>
+                {% else %}
+                  <span class="badge">{{ o.status }}</span>
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+
+        {% if pagination.pages > 1 %}
+        <nav class="pager">
+          {% if pagination.has_prev %}
+            <a class="pager__btn" href="{{ url_for('products.account_orders', page=pagination.prev_num) }}">« Назад</a>
+          {% endif %}
+          <span class="pager__info">Стр. {{ pagination.page }} / {{ pagination.pages }}</span>
+          {% if pagination.has_next %}
+            <a class="pager__btn" href="{{ url_for('products.account_orders', page=pagination.next_num) }}">Вперёд »</a>
+          {% endif %}
+        </nav>
+        {% endif %}
+      {% endif %}
+    </div>
+  </section>
+
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: Создать карточку товара (поля — как в ProductForm) -->
+<div class="modal" id="createProductModal" aria-hidden="true" role="dialog">
+  <div class="modal__backdrop" data-close="createProductModal"></div>
+  <div class="modal__dialog">
+    <div class="modal__header">
+      <h3>Карточка товара</h3>
+      <button class="modal__close" data-close="createProductModal" aria-label="Закрыть">×</button>
+    </div>
+
+    <div class="modal__body">
+      <form method="post"
+            action="{{ url_for('products.product_new') }}"
+            enctype="multipart/form-data"
+            class="product-form">
+        {{ product_form.hidden_tag() }}
+
+        <div class="pf-grid">
+          <!-- Фото -->
+          <div class="pf-photo">
+            <div class="photo-box">Фото</div>
+            <label class="file-label">
+              {{ product_form.image(class="file-input") }}
+            </label>
+          </div>
+
+          <!-- Поля (ровно как раньше) -->
+          <div class="pf-fields">
+            {{ product_form.title(class="input", placeholder="Название") }}
+            {{ product_form.price(class="input", placeholder="Цена") }}
+
+            <div class="pf-cond">
+              <span>Состояние товара</span>
+              <div class="radios">
+                {{ product_form.item_condition }}
+              </div>
+            </div>
+
+            <div class="pf-cat">
+              {{ product_form.category_id(class="select") }}
+            </div>
+          </div>
+
+          <!-- Описание -->
+          <div class="pf-desc">
+            {{ product_form.description(class="textarea", placeholder="Описание") }}
+          </div>
+        </div>
+
+        <div class="pf-actions">
+          <button type="submit" class="btn-primary">Сохранить</button>
+          <button type="button" class="btn-danger" data-close="createProductModal">Отменить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // управление модалкой
+  document.addEventListener('click', (e) => {
+    const openId = e.target.closest('[data-open]')?.getAttribute('data-open');
+    if (openId){ document.getElementById(openId).setAttribute('aria-hidden','false'); }
+    const closeId = e.target.closest('[data-close]')?.getAttribute('data-close');
+    if (closeId){ document.getElementById(closeId).setAttribute('aria-hidden','true'); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal[aria-hidden="false"]').forEach(m => m.setAttribute('aria-hidden','true'));
+    }
+  });
+</script>
+
+{% endblock %}

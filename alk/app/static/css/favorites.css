@@ -1,0 +1,111 @@
+:root{
+  --border:#e6dada;
+  --muted:#a38a8c;
+  --ink:#3b2b2c;
+  --card:#fff8f6;
+  --accent:#7a0e17;
+  --danger:#5f2f33;
+}
+
+/* заголовок */
+.fav__title{
+  display:inline-block;
+  padding:.45rem .9rem;
+  background:#b3767b;
+  color:#fff;
+  border-radius:.5rem;
+  margin:0 0 14px 0;
+}
+
+/* список */
+.fav__list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.fav__row{
+  display:grid;
+  grid-template-columns: 100px 1fr auto;
+  align-items:center;
+  gap:16px;
+
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:.6rem;
+  padding:12px;
+  box-shadow:0 2px 6px rgba(0,0,0,.06);
+}
+
+/* превью */
+.fav__thumb img{
+  width:90px;
+  height:90px;
+  object-fit:cover;
+  border-radius:.4rem;
+  background:#f3eaea;
+  display:block;
+}
+
+/* описание */
+.fav__meta{ display:flex; flex-direction:column; gap:6px; }
+.fav__name{
+  text-decoration:none;
+  font-weight:700;
+  color:#3a2325;
+}
+.fav__name:hover{ text-decoration:underline; }
+.fav__price{ color:#5e3f41; }
+
+/* действия справа */
+.fav__actions{ display:flex; align-items:center; }
+.fav__form{ margin:0; }
+.fav__btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:40px;
+  padding:0 16px;
+  border-radius:.55rem;
+  border:1px solid var(--border);
+  background:#fff;
+  color:var(--ink);
+  font-weight:600;
+  cursor:pointer;
+}
+.fav__btn--danger{
+  background:var(--danger);
+  border-color:var(--danger);
+  color:#fff;
+}
+.fav__btn:hover{ filter:brightness(1.05); }
+
+/* пустое состояние */
+.fav__empty{
+  background:#fbf0ee;
+  border:1px solid var(--border);
+  border-radius:.6rem;
+  padding:16px;
+  color:var(--muted);
+}
+
+/* пагинация */
+.pager{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:.75rem;
+  margin-top:1rem;
+}
+.pager__btn{
+  border:1px solid var(--border);
+  padding:.45rem .8rem;
+  border-radius:.55rem;
+  text-decoration:none;
+  color:var(--ink);
+  background:#fff;
+}
+.pager__btn:hover{ background:#f6efef; }
+.pager__info{ color:var(--muted); }

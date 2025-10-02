@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Главная — SecondStyle{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero__inner">
+    <div class="hero__copy">
+      <h1 class="hero__title">SecondStyle — умный шопинг секонд‑хенда</h1>
+      <p class="hero__lead">
+        Находи редкие винтажные находки и&nbsp;идеальные базовые вещи. Продавай то, что
+        полюбил раньше, и&nbsp;освобождай место для нового — осознанно и красиво.
+      </p>
+      <div class="hero__actions">
+        <a class="btn-cta" href="{{ url_for('products.catalog') }}">Перейти в каталог</a>
+        {% if not current_user.is_authenticated %}
+          <a class="btn-ghost" href="{{ url_for('auth.register') }}">Присоединиться</a>
+        {% else %}
+          <a class="btn-ghost" href="{{ url_for('products.my_products') }}">Мои товары</a>
+        {% endif %}
+      </div>
+      <div class="hero__meta">
+        <span>Безопасные сделки</span> • <span>Фильтры и поиск</span> • <span>Избранное и корзина</span>
+      </div>
+    </div>
+
+    <div class="hero__art" aria-hidden="true">
+      <div class="art-card"></div>
+      <div class="art-card art-card--sm"></div>
+      <div class="art-card art-card--lg"></div>
+      <div class="art-dot"></div>
+      <div class="art-dot art-dot--2"></div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="features__grid">
+    <article class="f-card">
+      <div class="f-card__icon">🧭</div>
+      <h3 class="f-card__title">Умный каталог</h3>
+      <p class="f-card__text">
+        Поиск по названию и описанию, фильтры по категориям и состоянию, сортировка по новизне и цене.
+      </p>
+      <a class="f-card__link" href="{{ url_for('products.catalog') }}">Смотреть каталог →</a>
+    </article>
+
+    <article class="f-card">
+      <div class="f-card__icon">💖</div>
+      <h3 class="f-card__title">Избранное и корзина</h3>
+      <p class="f-card__text">
+        Помечай понравившееся, сравнивай и оформляй заказ в пару кликов. Статус товара — всегда под контролем.
+      </p>
+      {% if current_user.is_authenticated %}
+        <a class="f-card__link" href="{{ url_for('products.favorites_page') }}">Перейти в избранное →</a>
+      {% else %}
+        <a class="f-card__link" href="{{ url_for('auth.login') }}">Войти, чтобы сохранить →</a>
+      {% endif %}
+    </article>
+
+    <article class="f-card">
+      <div class="f-card__icon">♻️</div>
+      <h3 class="f-card__title">Осознанное потребление</h3>
+      <p class="f-card__text">
+        Продли жизнь вещам и найди им нового владельца. Создавай карточки с фото и описанием за пару минут.
+      </p>
+      {% if current_user.is_authenticated %}
+        <a class="f-card__link" href="{{ url_for('products.product_new') }}">Создать карточку →</a>
+      {% else %}
+        <a class="f-card__link" href="{{ url_for('auth.register') }}">Зарегистрироваться →</a>
+      {% endif %}
+    </article>
+  </div>
+</section>
+
+<section class="cta-strip">
+  <div class="cta-strip__inner">
+    <h3 class="cta-strip__title">Готовы искать сокровища?</h3>
+    <a class="btn-cta btn-cta--light" href="{{ url_for('products.catalog') }}">Открыть каталог</a>
+  </div>
+</section>
+
+{% endblock %}

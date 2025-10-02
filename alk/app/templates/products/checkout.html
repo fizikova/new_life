@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Оформление заказа{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+{% endblock %}
+{% block content %}
+
+<section class="checkout">
+  <header class="checkout__head">
+    <h2>Оформление заказа</h2>
+    <p class="muted">Заполните контактные данные, мы подтвердим заказ и уточним доставку.</p>
+  </header>
+
+  <form method="post" class="checkout__form">
+    {{ form.hidden_tag() }}
+
+    <div class="grid">
+      <label class="field">
+        <span class="field__label">Имя</span>
+        {{ form.name(class="input", placeholder="Ваше имя") }}
+      </label>
+
+      <label class="field field--full">
+        <span class="field__label">Адрес доставки</span>
+        {{ form.address(class="textarea", rows="3", placeholder="Город, улица, дом, квартира...") }}
+      </label>
+
+      <label class="field">
+        <span class="field__label">Телефон</span>
+        {{ form.phone(class="input", placeholder="+7...") }}
+      </label>
+
+      <label class="field">
+        <span class="field__label">Email</span>
+        {{ form.email(class="input", placeholder="you@example.com") }}
+      </label>
+
+      <label class="field field--full">
+        <span class="field__label">Комментарий</span>
+        {{ form.comment(class="textarea", rows="4", placeholder="Пожелания к заказу") }}
+      </label>
+    </div>
+
+    <div class="checkout__actions">
+      {{ form.submit(class_="btn btn-primary") }}
+      <button type="reset" class="btn btn-ghost">Сбросить форму</button>
+      <a class="btn btn-ghost" href="{{ url_for('products.cart_page') }}">Вернуться в корзину</a>
+    </div>
+  </form>
+</section>
+
+{% endblock %}
